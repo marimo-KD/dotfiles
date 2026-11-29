@@ -104,6 +104,22 @@
             ./hosts/malus
           ];
         };
+        caramel = nix-darwin.lib.darwinSystem rec {
+          system = "aarch64-darwin";
+          specialArgs = {
+            inherit inputs secrets;
+          };
+          modules = [
+            home-manager.darwinModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.extraSpecialArgs = specialArgs;
+              home-manager.users.marimo = import ./home/darwin.nix;
+            }
+            ./hosts/caramel
+          ];
+        };
       };
     };
 #    // inputs.flake-parts.lib.mkFlake { inherit inputs; } {
