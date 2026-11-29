@@ -43,7 +43,6 @@
     };
     casks = [
       "antigravity"
-      "chatgpt"
       "ghostty"
       "ik-product-manager"
       "steam"

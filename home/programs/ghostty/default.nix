@@ -14,8 +14,8 @@
     systemd.enable = if pkgs.stdenv.isLinux then true else false;
     clearDefaultKeybinds = true;
     settings = {
-      font-family = "PlemolJP Console NF";
-      font-size = 14;
+      font-family = "SF Mono";
+      font-size = 12;
       font-thicken = true;
       alpha-blending = "linear-corrected";
 
