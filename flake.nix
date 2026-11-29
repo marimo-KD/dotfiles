@@ -122,6 +122,7 @@
           };
           modules = [
             home-manager.darwinModules.home-manager
+            inputs.nix-homebrew.darwinModules.nix-homebrew
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;

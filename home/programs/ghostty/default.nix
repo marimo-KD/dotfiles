@@ -11,7 +11,6 @@
         throw "unsupported system";
 
     enableZshIntegration = true;
-    installBatSyntax = true;
     systemd.enable = if pkgs.stdenv.isLinux then true else false;
     clearDefaultKeybinds = true;
     settings = {
