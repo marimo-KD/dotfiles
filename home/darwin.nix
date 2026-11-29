@@ -29,6 +29,8 @@
     tdf
     gnuplot
     lean4
+    nodejs-slim
+    nodejs-slim.npm
     (prismlauncher.override {
       jdks = [
         graalvmPackages.graalvm-ce
