@@ -32,6 +32,17 @@
     quadlet-nix = {
       url = "github:SEIAROTg/quadlet-nix";
     };
+    nix-homebrew = {
+      url = "github:zhaofengli/nix-homebrew";
+    };
+    homebrew-core = {
+      url = "github:homebrew/homebrew-core";
+      flake = false;
+    };
+    homebrew-cask = {
+      url = "github:homebrew/homebrew-cask";
+      flake = false;
+    };
   };
 
   outputs =
@@ -117,34 +128,20 @@
               home-manager.extraSpecialArgs = specialArgs;
               home-manager.users.marimo = import ./home/darwin.nix;
             }
+            {
+              nix-homebrew = {
+                enable = true;
+                user = "marimo";
+                taps = {
+                  "homebrew/homebrew-core" = inputs.homebrew-core;
+                  "homebrew/homebrew-cask" = inputs.homebrew-cask;
+                };
+                mutableTaps = false;
+              };
+            }
             ./hosts/caramel
           ];
         };
       };
     };
-#    // inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-#      systems = [
-#        "aarch64-darwin"
-#        "aarch64-linux"
-#        "x86_64-darwin"
-#        "x86_64-linux"
-#      ];
-#      imports = [ inputs.treefmt-nix.flakeModule ];
-#      perSystem =
-#        { pkgs, ... }:
-#        {
-#          devShells.default = pkgs.mkShell {
-#            buildInputs = with pkgs; [
-#              nixd
-#              git-crypt
-#            ];
-#          };
-#          treefmt = {
-#            projectRootFile = "flake.nix";
-#            programs = {
-#              nixfmt.enable = true;
-#            };
-#          };
-#        };
-#    };
 }

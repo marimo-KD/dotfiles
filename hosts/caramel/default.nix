@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 {
   imports = [ ];
   users.users.marimo = {
@@ -8,8 +8,8 @@
   system.stateVersion = 5;
   ids.gids.nixbld = 350;
   networking = {
-    hostName = "malus";
-    computerName = "malus";
+    hostName = "caramel";
+    computerName = "caramel";
     knownNetworkServices = [
       "Wi-Fi"
       "USB 10/100/1000 LAN"
@@ -30,6 +30,24 @@
       trusted-users = [ "marimo" ];
       experimental-features = "nix-command flakes";
     };
+  };
+
+  homebrew = {
+    enable = true;
+    user = "marimo";
+    taps = builtins.attrNames config.nix-homebrew.taps;
+    onActivation = {
+      autoUpdate = true;
+      upgrade = true;
+      cleanup = "zap";
+    };
+    casks = [
+      "antigravity"
+      "chatgpt"
+      "ghostty"
+      "ik-product-manager"
+      "steam"
+    ];
   };
 
   fonts.packages = with pkgs; [

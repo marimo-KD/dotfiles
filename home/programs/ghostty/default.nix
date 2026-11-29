@@ -6,7 +6,7 @@
       if pkgs.stdenv.isLinux then
         pkgs.ghostty
       else if pkgs.stdenv.isDarwin then
-        pkgs.ghostty-bin
+        null # install by homebrew
       else
         throw "unsupported system";
 

@@ -13,6 +13,7 @@
     ./programs/direnv
     ./programs/fd
     ./programs/fzf
+    ./programs/ghostty
     ./programs/git
     ./programs/gpg
     ./programs/ripgrep
