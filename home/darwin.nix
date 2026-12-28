@@ -1,4 +1,4 @@
-{ pkgs, inputs, secrets, ... }:
+{ pkgs, inputs, ... }:
 {
   home = rec {
     username = "marimo";

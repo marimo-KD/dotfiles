@@ -52,7 +52,6 @@
 
   outputs =
     inputs@{
-      self,
       nixpkgs-unstable,
       nixpkgs,
       nix-darwin,
@@ -60,7 +59,6 @@
       ...
     }:
     let
-      secrets = builtins.fromJSON (builtins.readFile "${self}/secrets/secrets.json");
       localOverlay = final: prev: {
       };
     in
@@ -69,7 +67,7 @@
         monix = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
-            inherit inputs secrets;
+            inherit inputs;
           };
           modules = [
             home-manager.nixosModules.home-manager
@@ -87,13 +85,12 @@
         bmax = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
-            inherit inputs secrets;
+            inherit inputs;
           };
           modules = [
             inputs.sops-nix.nixosModules.sops
             inputs.quadlet-nix.nixosModules.quadlet
             home-manager.nixosModules.home-manager
-            { home-manager.extraSpecialArgs = { inherit secrets; }; }
             ./hosts/bmax
           ];
         };
@@ -102,7 +99,7 @@
         malus = nix-darwin.lib.darwinSystem rec {
           system = "aarch64-darwin";
           specialArgs = {
-            inherit inputs secrets;
+            inherit inputs;
           };
           modules = [
             home-manager.darwinModules.home-manager
@@ -126,7 +123,7 @@
         caramel = nix-darwin.lib.darwinSystem rec {
           system = "aarch64-darwin";
           specialArgs = {
-            inherit inputs secrets;
+            inherit inputs;
           };
           modules = [
             home-manager.darwinModules.home-manager
