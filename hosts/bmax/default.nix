@@ -67,9 +67,10 @@
   services.tailscale = {
     enable = true;
     openFirewall = true; # Open a UDP Port that tailscale uses.
-    useRoutingFeatures = "both";
+    useRoutingFeatures = "client";
     extraSetFlags = [
       "--accept-dns=false"
+      "--advertise-routes="
     ];
   };
 
