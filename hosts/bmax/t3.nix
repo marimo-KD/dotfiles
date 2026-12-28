@@ -87,6 +87,54 @@ in
         shell = "${pkgs.shadow}/bin/nologin";
       };
 
+      systemd.services.t3-check = {
+        description = "Test container localhost, Nix and outbound connectivity";
+        environment = {
+          HOME = "/var/lib/t3";
+          NIX_REMOTE = "daemon";
+        };
+        serviceConfig = {
+          Type = "oneshot";
+          User = "t3";
+          Group = "t3";
+          StateDirectory = "t3";
+          StateDirectoryMode = "0700";
+          WorkingDirectory = "/var/lib/t3";
+          UMask = "0077";
+          NoNewPrivileges = true;
+          TimeoutStartSec = "45s";
+        };
+        path = [ pkgs.curl pkgs.nix pkgs.python3 ];
+        script = ''
+          set -eu
+          test "$(id -un)" = t3
+          mkdir -p projects
+          nix-store --check-validity "$(readlink -f /run/current-system)"
+          echo "t3: Nix daemon OK"
+          python3 - <<'PY'
+          import socket
+          with socket.socket() as server:
+              server.bind(("127.0.0.1", 0))
+              server.listen()
+              with socket.create_connection(server.getsockname(), timeout=2):
+                  print("t3: private localhost OK")
+          PY
+          curl -q -4fsS --max-time 15 https://example.com/ -o /dev/null
+          echo "t3: DNS and HTTPS OK"
+          python3 - <<'PY'
+          import socket
+          for target in [("${hostAddress}", 22), ("192.168.0.1", 80), ("100.100.100.100", 53)]:
+              try:
+                  with socket.create_connection(target, timeout=2):
+                      raise SystemExit(f"unexpected connection to {target}")
+              except (TimeoutError, ConnectionRefusedError):
+                  pass
+          print("t3: internal checks done, verify host drop counters")
+          PY
+        '';
+      };
     };
   };
 }
+
+
