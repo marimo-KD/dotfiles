@@ -1,13 +1,13 @@
 {
   inputs = {
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nix-darwin = {
-      url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+      url = "github:LnL7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -52,7 +52,6 @@
 
   outputs =
     inputs@{
-      nixpkgs-unstable,
       nixpkgs,
       nix-darwin,
       home-manager,
@@ -64,24 +63,6 @@
     in
     {
       nixosConfigurations = {
-        monix = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = {
-            inherit inputs;
-          };
-          modules = [
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.users.marimo = import ./home/linux.nix;
-              nixpkgs.overlays = [
-                inputs.emacs-overlay.overlay
-              ];
-            }
-            ./hosts/monix
-          ];
-        };
         bmax = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
@@ -96,30 +77,6 @@
         };
       };
       darwinConfigurations = {
-        malus = nix-darwin.lib.darwinSystem rec {
-          system = "aarch64-darwin";
-          specialArgs = {
-            inherit inputs;
-          };
-          modules = [
-            home-manager.darwinModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs = specialArgs;
-              home-manager.users.marimo = import ./home/darwin.nix;
-              nixpkgs.overlays = [
-                inputs.emacs-overlay.overlay
-                (final: prev: {
-                  ghostscript = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.ghostscript;
-                  codex = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.codex;
-                  codex-acp = inputs.nixpkgs-unstable.legacyPackages.${prev.system}.codex;
-                })
-              ];
-            }
-            ./hosts/malus
-          ];
-        };
         caramel = nix-darwin.lib.darwinSystem rec {
           system = "aarch64-darwin";
           specialArgs = {
