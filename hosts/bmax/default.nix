@@ -128,6 +128,8 @@
     useDHCP = false;
     interfaces."enp2s0".useDHCP = true;
     nameservers = [ "1.1.1.1" "1.0.0.1" "2606:4700:4700::1111" "2606:4700:4700::1001" ];
+    nftables.enable = true;
+    nftables.flushRuleset = false;
     firewall = {
       enable = true;
       trustedInterfaces = [ "tailscale0" ]; # allow connections come from tailscale network.
