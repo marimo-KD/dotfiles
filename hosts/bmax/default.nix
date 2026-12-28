@@ -98,7 +98,7 @@
   };
   services.nginx = let
     proxy = port: {
-      onlySSL = true;
+      forceSSL = true;
       useACMEHost = "vpn.aegagropila.org";
       locations."/" = {
         proxyPass = "http://127.0.0.1:${toString port}";
