@@ -91,7 +91,7 @@
       ];
 
       dnsProvider = "cloudflare";
-      dnsResolver = "8.8.8.8:53";
+      dnsResolver = "1.1.1.1:53";
       credentialFiles.CF_DNS_API_TOKEN_FILE = config.sops.secrets."cloudflare/dns-api-token".path;
     };
   };
