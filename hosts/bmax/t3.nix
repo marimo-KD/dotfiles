@@ -39,7 +39,11 @@ in
         type filter hook forward priority -10;
 
         iifname "${internalInterface}" ip daddr {
-          10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+          10.0.0.0/8,
+          172.16.0.0/12,
+          192.168.0.0/16,
+          100.64.0.0/10,
+          169.254.0.0/16
         } counter drop
 
         iifname "${internalInterface}" oifname "${externalInterface}" ct state { new, established } accept
