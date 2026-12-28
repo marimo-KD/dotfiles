@@ -19,12 +19,6 @@
         volumes = [
           "${volumes.silverbullet-data.ref}:/data"
         ];
-        labels = {
-          "traefik.enable" = "true";
-          "traefik.http.routers.silverbullet.rule" = "Host(`sb.vpn.aegagropila.org`)";
-          "traefik.http.routers.silverbullet.entrypoints" = "websecure";
-          "traefik.http.services.silverbullet.loadbalancer.server.port" = "3000";
-        };
       };
     };
 }

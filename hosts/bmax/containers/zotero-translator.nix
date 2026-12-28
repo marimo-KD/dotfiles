@@ -21,12 +21,6 @@
         image = builds.zotero-translator.ref;
         networks = [ "podman" ];
         publishPorts = [ "127.0.0.1:13002:1969" ];
-        labels = {
-          "traefik.enable" = "true";
-          "traefik.http.routers.zotero-translator.rule" = "Host(`zt.vpn.aegagropila.org`)";
-          "traefik.http.routers.zotero-translator.entrypoints" = "websecure";
-          "traefik.http.services.zotero-translator.loadbalancer.server.port" = "1969";
-        };
       };
     };
 }

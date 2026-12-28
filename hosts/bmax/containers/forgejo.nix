@@ -24,12 +24,6 @@
           "${volumes.forgejo-data.ref}:/var/lib/gitea"
           "/etc/localtime:/etc/localtime:ro"
         ];
-        labels = {
-          "traefik.enable" = "true";
-          "traefik.http.routers.forgejo.rule" = "Host(`forgejo.vpn.aegagropila.org`)";
-          "traefik.http.routers.forgejo.entrypoints" = "websecure";
-          "traefik.http.services.forgejo.loadbalancer.server.port" = "3000";
-        };
       };
     };
 }

@@ -18,9 +18,6 @@
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernel.sysctl = {
-    "net.ipv4.ip_unprivileged_port_start" = 0;
-  };
 
   networking.hostName = "bmax"; # Define your hostname.
   networking.wireless.enable = true; # Enables wireless support via wpa_supplicant.
@@ -95,17 +92,14 @@
     };
   };
 
+  systemd.services.nginx = {
+    after = [ "tailscaled.service" ];
+    wants = [ "tailscaled.service" ];
+  };
   services.nginx = let
     proxy = port: {
       onlySSL = true;
       useACMEHost = "vpn.aegagropila.org";
-      listen = [
-        {
-          addr = "127.0.0.1";
-          port = 8443;
-          ssl = true;
-        }
-      ];
       locations."/" = {
         proxyPass = "http://127.0.0.1:${toString port}";
         proxyWebsockets = true;
@@ -113,6 +107,7 @@
     }; 
   in {
     enable = true;
+    defaultListenAddresses = [ "100.106.235.8" ]; # tailnet ip
     recommendedProxySettings = true;
     recommendedTlsSettings = true;
 
@@ -145,7 +140,6 @@
     {
       imports = [
         inputs.quadlet-nix.homeManagerModules.quadlet
-        ./containers/traefik.nix
         ./containers/forgejo.nix
         ./containers/silverbullet.nix
         ./containers/zotero-translator.nix
