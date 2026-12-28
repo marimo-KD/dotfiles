@@ -16,6 +16,9 @@
       "cloudflare/dns-api-token" = {
         mode = "0400";
       };
+      "cloudflare/zone-api-token" = {
+        mode = "0400";
+      };
     };
   };
 }
