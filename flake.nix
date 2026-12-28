@@ -56,6 +56,8 @@
     }:
     let
       secrets = builtins.fromJSON (builtins.readFile "${self}/secrets/secrets.json");
+      localOverlay = final: prev: {
+      };
     in
     {
       nixosConfigurations = {
@@ -128,8 +130,6 @@
               home-manager.useUserPackages = true;
               home-manager.extraSpecialArgs = specialArgs;
               home-manager.users.marimo = import ./home/darwin.nix;
-            }
-            {
               nix-homebrew = {
                 enable = true;
                 user = "marimo";
@@ -139,6 +139,9 @@
                 };
                 mutableTaps = false;
               };
+              nixpkgs.overlays = [
+                localOverlay
+              ];
             }
             ./hosts/caramel
           ];

@@ -43,9 +43,17 @@
     };
     casks = [
       "antigravity"
+      "codex"
+      "chatgpt"
+      "discord"
+      "firefox"
       "ghostty"
       "ik-product-manager"
+      "slidepilot"
       "steam"
+      "spotify"
+      "thunderbird"
+      "zed"
     ];
   };
 
