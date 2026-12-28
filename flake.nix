@@ -37,10 +37,6 @@
     quadlet-nix = {
       url = "github:SEIAROTg/quadlet-nix";
     };
-    microvm = {
-      url = "github:microvm-nix/microvm.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nix-homebrew = {
       url = "github:zhaofengli/nix-homebrew";
     };
@@ -94,7 +90,6 @@
           modules = [
             inputs.sops-nix.nixosModules.sops
             inputs.quadlet-nix.nixosModules.quadlet
-            inputs.microvm.nixosModules.host
             home-manager.nixosModules.home-manager
             ./hosts/bmax
           ];

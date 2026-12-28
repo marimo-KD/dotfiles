@@ -1,5 +1,3 @@
-# Replace only our table in one transaction.
-# Keep it when the TAP disappears.
 destroy table inet t3
 
 table inet t3 {
@@ -25,35 +23,17 @@ table inet t3 {
     }
   }
 
-  chain prerouting {
-    type filter hook prerouting priority raw; policy accept;
-
-    iifname "vm-t3" meta nfproto != ipv4 counter drop
-    iifname "vm-t3" ip saddr != 10.100.1.2 counter drop
+  chain output {
+    type filter hook output priority -10; policy accept;
+    meta skuid "t3" jump agent
   }
 
-  chain input {
-    type filter hook input priority -10; policy accept;
-
-    iifname "vm-t3" ct direction reply ct state established counter accept
-    iifname "vm-t3" counter drop
-  }
-
-  chain forward {
-    type filter hook forward priority -10; policy accept;
-
-    iifname "vm-t3" ip daddr @non_public counter drop
-
-    iifname "vm-t3" oifname "enp2s0" ct state { new, established } counter accept
-    iifname "vm-t3" counter drop
-
-    iifname "enp2s0" oifname "vm-t3" ct state { established, related } counter accept
-    oifname "vm-t3" counter drop
-  }
-
-  chain postrouting {
-    type nat hook postrouting priority srcnat - 5; policy accept;
-
-    iifname "vm-t3" oifname "enp2s0" ip saddr 10.100.1.2 counter masquerade
+  chain agent {
+    meta nfproto != ipv4 counter drop
+    ip daddr @non_public counter reject
+    fib daddr type local counter reject
+    oifname "enp2s0" ct state { new, established } counter accept
+    counter drop
   }
 }
+
