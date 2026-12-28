@@ -1,18 +1,24 @@
 {
-  pkgs,
   config,
-  secrets,
   ...
 }:
 {
   virtualisation.quadlet =
     let
-      inherit (config.virtualisation.quadlet) networks volumes builds;
+      inherit (config.virtualisation.quadlet) builds;
+      source = builtins.fetchGit {
+        url = "https://github.com/zotero/translation-server.git";
+        rev = "3a9d17614896fc1fea73d7b880ea79273b605275";
+        submodules = true;
+      };
     in
     {
+      builds.zotero-translator.buildConfig = {
+        file = "${source}/Dockerfile";
+        workdir = source.outPath;
+      };
       containers.zotero-translator.containerConfig = {
-        image = "docker.io/zotero/translation-server:latest";
-        autoUpdate = "registry";
+        image = builds.zotero-translator.ref;
         networks = [ "podman" ];
         labels = {
           "traefik.enable" = "true";
