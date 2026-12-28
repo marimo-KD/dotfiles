@@ -57,6 +57,7 @@
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     wget
     git
+    nftables
   ];
 
   services.tailscale = {
@@ -153,6 +154,18 @@
   microvm.vms.t3 = {
     autostart = false;
     config = import ../../vm/t3;
+  };
+
+  systemd.services."microvm@t3" = let
+    setup = pkgs.writeShellScript "t3-network" ''
+    set -eu
+    ${pkgs.nftables}/bin/nft -f ${./t3.nft}
+    ${pkgs.procps}/bin/sysctl -qw net.ipv6.conf.vm-t3.disable_ipv6=1
+    ${pkgs.iproute2}/bin/ip address replace 10.100.1.1/30 dev vm-t3
+  '';
+  in {
+    overrideStrategy = "asDropin";
+    serviceConfig.ExecStartPre = [ "+${setup}" ];
   };
 
   # This option defines the first version of NixOS you have installed on this particular machine,
