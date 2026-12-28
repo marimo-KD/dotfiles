@@ -13,6 +13,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./secrets.nix
+    ./t3.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
