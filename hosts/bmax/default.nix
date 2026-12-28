@@ -5,9 +5,7 @@
 {
   inputs,
   config,
-  lib,
   pkgs,
-  secrets,
   ...
 }:
 {
@@ -90,10 +88,38 @@
       extraDomainNames = [
        "*.vpn.aegagropila.org"
       ];
-
+      group = "nginx";
       dnsProvider = "cloudflare";
       dnsResolver = "1.1.1.1:53";
       credentialFiles.CF_DNS_API_TOKEN_FILE = config.sops.secrets."cloudflare/dns-api-token".path;
+    };
+  };
+
+  services.nginx = let
+    proxy = port: {
+      onlySSL = true;
+      useACMEHost = "vpn.aegagropila.org";
+      listen = [
+        {
+          addr = "127.0.0.1";
+          port = 8443;
+          ssl = true;
+        }
+      ];
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:${toString port}";
+        proxyWebsockets = true;
+      };
+    }; 
+  in {
+    enable = true;
+    recommendedProxySettings = true;
+    recommendedTlsSettings = true;
+
+    virtualHosts = {
+      "forgejo.vpn.aegagropila.org" = proxy 13000;
+      "sb.vpn.aegagropila.org" = proxy 13001;
+      "zt.vpn.aegagropila.org" = proxy 13002;
     };
   };
 

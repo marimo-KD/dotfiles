@@ -20,6 +20,7 @@
       containers.zotero-translator.containerConfig = {
         image = builds.zotero-translator.ref;
         networks = [ "podman" ];
+        publishPorts = [ "127.0.0.1:13002:1969" ];
         labels = {
           "traefik.enable" = "true";
           "traefik.http.routers.zotero-translator.rule" = "Host(`zt.vpn.aegagropila.org`)";

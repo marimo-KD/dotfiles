@@ -15,6 +15,7 @@
         image = "ghcr.io/silverbulletmd/silverbullet:latest";
         autoUpdate = "registry";
         networks = [ "podman" ];
+        publishPorts = [ "127.0.0.1:130001:3000" ];
         volumes = [
           "${volumes.silverbullet-data.ref}:/data"
         ];
