@@ -13,7 +13,7 @@
     gnupg.sshKeyPaths = [ ];
 
     secrets = {
-      test = {
+      "cloudflare/dns-api-token" = {
         mode = "0400";
       };
     };

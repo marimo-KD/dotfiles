@@ -82,10 +82,18 @@
     };
   };
 
-  services.prometheus.exporters.node = {
-    enable = false;
-    port = 9000;
-    enabledCollectors = [ "systemd" ];
+  security.acme = {
+    acceptTerms = true;
+
+    certs."vpn.aegagropila.org" = {
+      extraDomainNames = [
+       "*.vpn.aegagropila.org"
+      ];
+
+      dnsProvider = "cloudflare";
+      dnsResolver = "1.1.1.1:53";
+      credentialFiles.CF_DNS_API_TOKEN_FILE = config.sops.secrets."cloudflare/dns-api-token".path;
+    };
   };
 
   # services.resolved.enable = true; # see https://github.com/tailscale/tailscale/issues/4254
