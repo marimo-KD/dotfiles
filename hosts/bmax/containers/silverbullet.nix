@@ -12,7 +12,7 @@ in
 
       services.silverbullet = {
         enable = true;
-        package = pkgs.callPackage ./silverbullet-package.nix { };
+        package = pkgs.callPackage ../../../pkgs/silverbullet.nix { };
         listenAddress = "0.0.0.0"; # allow chromium to access localhost
         listenPort = port;
         spaceDir = "/var/lib/silverbullet";
