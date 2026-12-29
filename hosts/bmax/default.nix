@@ -117,7 +117,6 @@
 
     virtualHosts = {
       "forgejo.vpn.aegagropila.org" = proxy 13000;
-      "sb.vpn.aegagropila.org" = proxy 13001;
       "zt.vpn.aegagropila.org" = proxy 13002;
     };
   };

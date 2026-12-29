@@ -7,6 +7,7 @@ let
   services = {
     silverbullet = {
       port = 3000;
+      domain = "sb";
       internet = false;
       allow = [ ];
     };
