@@ -13,6 +13,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./secrets.nix
+    ./network.nix
     ./containers/t3.nix
   ];
 
