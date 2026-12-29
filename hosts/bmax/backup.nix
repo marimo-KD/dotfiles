@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 let
   # Enable after verifying the first manual restore.
-  scheduled = false;
+  scheduled = true;
   state = "/var/lib/bmax-backup";
   stage = "${state}/snapshot";
   remote = "${state}/rclone.conf";
