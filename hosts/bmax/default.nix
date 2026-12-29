@@ -134,7 +134,6 @@
     {
       imports = [
         inputs.quadlet-nix.homeManagerModules.quadlet
-        ./containers/openai-secure-mcp-tunnel.nix
       ];
       home.stateVersion = "25.05";
       virtualisation.quadlet = {
