@@ -16,6 +16,10 @@ in
 
       networking.firewall.interfaces.eth0.allowedTCPPorts = [ sshPort ];
 
+      systemd.services.forgejo.path = [ pkgs.openssh ];
+      programs.ssh.knownHosts."github.com".publicKey =
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
       services.forgejo = {
         enable = true;
         package = pkgs.forgejo-lts;

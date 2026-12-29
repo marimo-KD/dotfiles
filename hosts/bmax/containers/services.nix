@@ -9,6 +9,7 @@ let
       sshPort = 2222;
       sshHost = "forgejo.internal";
       domain = "forgejo";
+      mirrorSSH = true;
       port = 3000;
       internet = false;
       allow = [ ];

@@ -3,6 +3,7 @@ let
   services = import ./containers/services.nix { inherit lib; };
   all = builtins.attrValues services;
   online = builtins.filter (s: s.internet) all;
+  mirrors = builtins.filter (s: s.mirrorSSH or false) all;
   external = "enp2s0";
   dns = builtins.filter (addr: !(lib.hasInfix ":" addr)) config.networking.nameservers;
   rules = list: f: lib.concatMapStringsSep "\n" f list;
@@ -52,9 +53,9 @@ in
   ) (lib.filterAttrs (_: s: s ? domain) services);
 
   networking.nat = {
-    enable = online != [ ];
+    enable = online ++ mirrors != [ ];
     externalInterface = external;
-    internalInterfaces = map (s: s.interface) online;
+    internalInterfaces = map (s: s.interface) (online ++ mirrors);
   };
 
   networking.nftables.tables.bmax_containers = {
@@ -90,6 +91,11 @@ in
           100.64.0.0/10, 169.254.0.0/16
         } counter drop
 
+        # Mirror clients get DNS and outbound SSH after the private-address deny.
+        ${rules mirrors (s: ''
+          iifname "${s.interface}" oifname "${external}" ip daddr { ${lib.concatStringsSep ", " dns} } meta l4proto { tcp, udp } th dport 53 ct state { new, established } counter accept
+          iifname "${s.interface}" oifname "${external}" tcp dport 22 ct state { new, established } counter accept
+        '')}
         ${rules online (s: ''
           iifname "${s.interface}" oifname "${external}" ct state { new, established } accept
         '')}
