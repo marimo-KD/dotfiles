@@ -1,24 +1,46 @@
+{ lib, ... }:
+let
+  inherit ((import ./services.nix { inherit lib; }).silverbullet) port;
+in
 {
-  config,
-  ...
-}:
-{
-  virtualisation.quadlet =
-    let
-      inherit (config.virtualisation.quadlet) networks volumes builds;
-    in
-    {
-      volumes = {
-        silverbullet-data.volumeConfig = {};
+  containers.silverbullet = {
+    autoStart = true;
+    privateUsers = "pick";
+
+    config = { pkgs, ... }: {
+      system.stateVersion = "26.11";
+
+      services.silverbullet = {
+        enable = true;
+        package = pkgs.callPackage ./silverbullet-package.nix { };
+        listenAddress = "0.0.0.0"; # allow chromium to access localhost
+        listenPort = port;
+        spaceDir = "/var/lib/silverbullet";
       };
-      containers.silverbullet.containerConfig = {
-        image = "ghcr.io/silverbulletmd/silverbullet:latest";
-        autoUpdate = "registry";
-        networks = [ "podman" ];
-        publishPorts = [ "127.0.0.1:13001:3000" ];
-        volumes = [
-          "${volumes.silverbullet-data.ref}:/data"
+
+      systemd.tmpfiles.rules = [
+        "d /var/lib/silverbullet 0700 silverbullet silverbullet -"
+        "L /data - - - - /var/lib/silverbullet"
+      ];
+
+      systemd.services.silverbullet = {
+        # Never expose a fresh setup wizard before the old data is restored.
+        unitConfig.ConditionPathExists = [
+          "/var/lib/silverbullet/spaces.json"
+          "/var/lib/silverbullet/users.json"
         ];
+        environment = {
+          CHROMIUM_PATH = "${pkgs.chromium}/bin/chromium";
+          HOME = "/var/lib/silverbullet";
+        };
+        path = [ pkgs.git pkgs.openssh pkgs.curl pkgs.bash ];
+        serviceConfig = {
+          StateDirectoryMode = "0700";
+          UMask = "0077";
+          PrivateTmp = true;
+        };
       };
     };
+  };
 }
+

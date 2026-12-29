@@ -15,6 +15,7 @@
     ./secrets.nix
     ./network.nix
     ./containers/t3.nix
+    ./containers/silverbullet.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -146,7 +147,6 @@
       imports = [
         inputs.quadlet-nix.homeManagerModules.quadlet
         ./containers/forgejo.nix
-        ./containers/silverbullet.nix
         ./containers/zotero-translator.nix
         ./containers/openai-secure-mcp-tunnel.nix
       ];
