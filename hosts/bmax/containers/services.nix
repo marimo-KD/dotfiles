@@ -5,6 +5,12 @@ let
     1 + lib.mod (lib.fromHexString (builtins.substring 0 4 (builtins.hashString "sha256" name))) 254;
 
   services = {
+    forgejo = {
+      domain = "forgejo";
+      port = 3000;
+      internet = false;
+      allow = [ ];
+    };
     silverbullet = {
       port = 3000;
       domain = "sb";

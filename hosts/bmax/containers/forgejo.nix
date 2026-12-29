@@ -1,29 +1,39 @@
+{ lib, ... }:
+let
+  inherit ((import ./services.nix { inherit lib; }).forgejo) port;
+  host = "forgejo.vpn.aegagropila.org";
+in
 {
-  config,
-  ...
-}:
-{
-  virtualisation.quadlet =
-    let
-      inherit (config.virtualisation.quadlet) networks volumes builds;
+  containers.forgejo = {
+    autoStart = true;
+    privateUsers = "pick";
 
-    in
-    {
-      volumes = {
-        forgejo-data.volumeConfig = {};
-      };
-      containers.forgejo.containerConfig = {
-        image = "codeberg.org/forgejo/forgejo:15-rootless";
-        autoUpdate = "registry";
-        networks = [ "podman" ];
-        publishPorts = [ "127.0.0.1:13000:3000" ];
-        environments = {
-          "FORGEJO__database__DB_TYPE" = "sqlite3";
+    config = { pkgs, config, ... }: {
+      system.stateVersion = "26.11";
+
+      services.forgejo = {
+        enable = true;
+        package = pkgs.forgejo-lts;
+        database.type = "sqlite3";
+
+        settings = {
+          repository.FORCE_PRIVATE = true;
+          server = {
+            DOMAIN = host;
+            ROOT_URL = "https://${host}/";
+            HTTP_PORT = port;
+            DISABLE_SSH = true;
+          };
+          service = {
+            DISABLE_REGISTRATION = true;
+            REQUIRE_SIGNIN_VIEW = true;
+          };
         };
-        volumes = [
-          "${volumes.forgejo-data.ref}:/var/lib/gitea"
-          "/etc/localtime:/etc/localtime:ro"
-        ];
       };
+
+      # Make the same Forgejo CLI available for local administration.
+      environment.systemPackages = [ config.services.forgejo.package pkgs.git ];
     };
+  };
 }
+

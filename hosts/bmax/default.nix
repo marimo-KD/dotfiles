@@ -14,8 +14,9 @@
     ./hardware-configuration.nix
     ./secrets.nix
     ./network.nix
-    ./containers/t3.nix
+    ./containers/forgejo.nix
     ./containers/silverbullet.nix
+    ./containers/t3.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -116,7 +117,6 @@
     recommendedTlsSettings = true;
 
     virtualHosts = {
-      "forgejo.vpn.aegagropila.org" = proxy 13000;
       "zt.vpn.aegagropila.org" = proxy 13002;
     };
   };
@@ -145,7 +145,6 @@
     {
       imports = [
         inputs.quadlet-nix.homeManagerModules.quadlet
-        ./containers/forgejo.nix
         ./containers/zotero-translator.nix
         ./containers/openai-secure-mcp-tunnel.nix
       ];
