@@ -44,12 +44,12 @@ in
     initialize = false;
     paths = [ stage ];
     timerConfig = if scheduled then {
-      OnCalendar = "*-*-* 03:15:00";
+      OnCalendar = "*-*-* 06:00:00";
       RandomizedDelaySec = "10m";
       Persistent = true;
     } else null;
     pruneOpts = lib.optionals scheduled [
-      "--keep-daily 14" "--keep-weekly 8" "--keep-monthly 12"
+      "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6"
     ];
     runCheck = true;
 
