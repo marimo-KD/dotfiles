@@ -14,6 +14,7 @@
     ./hardware-configuration.nix
     ./secrets.nix
     ./network.nix
+    ./backup.nix
     ./containers/forgejo.nix
     ./containers/silverbullet.nix
     ./containers/t3.nix
