@@ -18,6 +18,7 @@
     ./containers/forgejo.nix
     ./containers/silverbullet.nix
     ./containers/t3.nix
+    ./containers/zotero.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -102,24 +103,11 @@
     after = [ "tailscaled.service" ];
     wants = [ "tailscaled.service" ];
   };
-  services.nginx = let
-    proxy = port: {
-      forceSSL = true;
-      useACMEHost = "vpn.aegagropila.org";
-      locations."/" = {
-        proxyPass = "http://127.0.0.1:${toString port}";
-        proxyWebsockets = true;
-      };
-    }; 
-  in {
+  services.nginx = {
     enable = true;
     defaultListenAddresses = [ "100.106.235.8" ]; # tailnet ip
     recommendedProxySettings = true;
     recommendedTlsSettings = true;
-
-    virtualHosts = {
-      "zt.vpn.aegagropila.org" = proxy 13002;
-    };
   };
 
   # services.resolved.enable = true; # see https://github.com/tailscale/tailscale/issues/4254
@@ -146,7 +134,6 @@
     {
       imports = [
         inputs.quadlet-nix.homeManagerModules.quadlet
-        ./containers/zotero-translator.nix
         ./containers/openai-secure-mcp-tunnel.nix
       ];
       home.stateVersion = "25.05";

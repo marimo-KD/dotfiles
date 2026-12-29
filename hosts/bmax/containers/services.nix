@@ -23,6 +23,12 @@ let
       internet = true;
       allow = [ ];
     };
+    zotero = {
+      domain = "zt";
+      port = 1969;
+      internet = true;
+      allow = [ ];
+    };
   };
 in
 lib.mapAttrs (name: svc:
