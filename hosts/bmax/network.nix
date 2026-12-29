@@ -79,9 +79,9 @@ in
         oifname { ${interfaces} } ct direction reply ct state { established, related } accept
 
         # Explicit peer access precedes the private network deny rule.
-        ${rules all (src: rules src.allow (name:
-          let dst = services.${name}; in ''
-            iifname "${src.interface}" oifname "${dst.interface}" ip daddr ${dst.localAddress} tcp dport ${toString dst.port} ct state { new, established } accept
+        ${rules all (src: rules src.allow (peer:
+          let dst = services.${peer.service}; in ''
+            iifname "${src.interface}" oifname "${dst.interface}" ip daddr ${dst.localAddress} tcp dport ${toString peer.port} ct state { new, established } accept
           ''
         ))}
 

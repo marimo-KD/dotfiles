@@ -4,8 +4,10 @@ let
   autoId = name:
     1 + lib.mod (lib.fromHexString (builtins.substring 0 4 (builtins.hashString "sha256" name))) 254;
 
-  services = {
+  services = rec {
     forgejo = {
+      sshPort = 2222;
+      sshHost = "forgejo.internal";
       domain = "forgejo";
       port = 3000;
       internet = false;
@@ -21,7 +23,7 @@ let
       port = 3773;
       domain = "t3";
       internet = true;
-      allow = [ ];
+      allow = [ { service = "forgejo"; port = forgejo.sshPort; } ];
     };
     zotero = {
       domain = "zt";

@@ -1,6 +1,6 @@
 { lib, ... }:
 let
-  inherit ((import ./services.nix { inherit lib; }).forgejo) port;
+  inherit ((import ./services.nix { inherit lib; }).forgejo) port sshHost sshPort;
   host = "forgejo.vpn.aegagropila.org";
 in
 {
@@ -14,6 +14,8 @@ in
     config = { pkgs, config, ... }: {
       system.stateVersion = "26.11";
 
+      networking.firewall.interfaces.eth0.allowedTCPPorts = [ sshPort ];
+
       services.forgejo = {
         enable = true;
         package = pkgs.forgejo-lts;
@@ -25,7 +27,12 @@ in
             DOMAIN = host;
             ROOT_URL = "https://${host}/";
             HTTP_PORT = port;
-            DISABLE_SSH = true;
+            DISABLE_SSH = false;
+            START_SSH_SERVER = true;
+            BUILTIN_SSH_SERVER_USER = "git";
+            SSH_DOMAIN = sshHost;
+            SSH_PORT = sshPort;
+            SSH_LISTEN_PORT = sshPort;
           };
           service = {
             DISABLE_REGISTRATION = true;

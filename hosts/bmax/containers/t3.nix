@@ -1,7 +1,9 @@
 { lib, inputs, pkgs, ... }:
 
 let
-  inherit ((import ./services.nix { inherit lib; }).t3) localAddress port;
+  services = import ./services.nix { inherit lib; };
+  inherit (services.t3) localAddress port;
+  inherit (services) forgejo;
   home = "/var/lib/t3";
   tools = with pkgs; [
     t3code codex antigravity-cli git openssh ripgrep fd jq curl procps
@@ -28,6 +30,15 @@ in
 
     config = { pkgs, ... }: {
       system.stateVersion = "26.05";
+
+      networking.hosts."${forgejo.localAddress}" = [ forgejo.sshHost ];
+      programs.ssh.extraConfig = ''
+        Host ${forgejo.sshHost}
+          User git
+          Port ${toString forgejo.sshPort}
+          IdentityFile ${home}/.ssh/forgejo
+          IdentitiesOnly yes
+      '';
 
       users.groups.t3 = { };
 
