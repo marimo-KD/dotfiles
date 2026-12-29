@@ -2,12 +2,7 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{
-  inputs,
-  config,
-  pkgs,
-  ...
-}:
+{ config, pkgs, ... }:
 {
   imports = [
     # Include the results of the hardware scan.
@@ -46,18 +41,6 @@
       imports = [ ../../home/programs/helix ];
       home.stateVersion = "25.05";
     };
-
-  users.users.podman = {
-    isSystemUser = true;
-    home = "/var/lib/podman";
-    createHome = true;
-    group = "podman";
-    uid = 993;
-    linger = true;
-    autoSubUidGidRange = true;
-  };
-
-  users.groups.podman = { };
 
   environment.systemPackages = with pkgs; [
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
@@ -125,20 +108,6 @@
       trustedInterfaces = [ "tailscale0" ]; # allow connections come from tailscale network.
     };
   };
-
-  virtualisation.quadlet.enable = true;
-  virtualisation.podman.defaultNetwork.settings.dns_enabled = true;
-
-  home-manager.users.podman =
-    { ... }:
-    {
-      imports = [
-        inputs.quadlet-nix.homeManagerModules.quadlet
-      ];
-      home.stateVersion = "25.05";
-      virtualisation.quadlet = {
-      };
-    };
 
 
   # This option defines the first version of NixOS you have installed on this particular machine,

@@ -34,9 +34,6 @@
       url = "github:nix-community/emacs-overlay";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    quadlet-nix = {
-      url = "github:SEIAROTg/quadlet-nix";
-    };
     nix-homebrew = {
       url = "github:zhaofengli/nix-homebrew";
     };
@@ -70,7 +67,6 @@
           };
           modules = [
             inputs.sops-nix.nixosModules.sops
-            inputs.quadlet-nix.nixosModules.quadlet
             home-manager.nixosModules.home-manager
             ./hosts/bmax
           ];
