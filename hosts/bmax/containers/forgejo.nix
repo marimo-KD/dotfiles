@@ -4,6 +4,9 @@ let
   host = "forgejo.vpn.aegagropila.org";
 in
 {
+  services.nginx.virtualHosts."${host}".locations."/".extraConfig = ''
+    client_max_body_size 256m;
+  '';
   containers.forgejo = {
     autoStart = true;
     privateUsers = "pick";
