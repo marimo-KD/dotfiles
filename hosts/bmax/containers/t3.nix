@@ -1,12 +1,35 @@
-{ lib, inputs, pkgs, ... }:
+{ config, lib, inputs, pkgs, ... }:
 
 let
   services = import ./services.nix { inherit lib; };
   inherit (services.t3) localAddress port;
   inherit (services) forgejo;
   home = "/var/lib/t3";
+  socketDir = "/run/t3-kudpc";
+  kudpcOpen = pkgs.writeShellScriptBin "kudpc-open" ''
+    set -eu
+    case "''${1-}" in
+      camphor|laurel) system=$1 ;;
+      *) echo "Usage: kudpc-open camphor|laurel" >&2; exit 2 ;;
+    esac
+    socket=${socketDir}/$system
+    key=/run/credentials/t3-code.service/kudpc-key
+    test -r "$key" || { echo "Missing KUDPC credential" >&2; exit 1; }
+    if ${pkgs.openssh}/bin/ssh -F /dev/null -S "$socket" -O check "$system" 2>/dev/null; then
+      echo "Already connected to $system" >&2
+      exit 1
+    fi
+    read -rp "KUDPC login ID: " login
+    test -n "$login"
+    exec ${pkgs.coreutils}/bin/timeout --foreground -k 10s 8h \
+      ${pkgs.openssh}/bin/ssh -F /dev/null -MN -S "$socket" -l "$login" \
+      -i "$key" -o IdentityAgent=none -o IdentitiesOnly=yes \
+      -o ControlPersist=no -o ForwardAgent=no -o StrictHostKeyChecking=ask \
+      -o ServerAliveInterval=60 -o ServerAliveCountMax=3 \
+      "$system.kudpc.kyoto-u.ac.jp"
+  '';
   tools = with pkgs; [
-    t3code codex antigravity-cli git openssh ripgrep fd jq curl procps
+    kudpcOpen t3code codex antigravity-cli git openssh ripgrep fd jq curl procps
   ];
 in
 {
@@ -27,12 +50,24 @@ in
   containers.t3 = {
     autoStart = true;
     privateUsers = "pick";
+    extraFlags = [
+      "--load-credential=kudpc-key:${config.sops.secrets."t3/kudpc-key".path}"
+    ];
 
     config = { pkgs, ... }: {
       system.stateVersion = "26.05";
 
       networking.hosts."${forgejo.localAddress}" = [ forgejo.sshHost ];
       programs.ssh.extraConfig = ''
+        # Reuse only the session opened interactively by kudpc-open.
+        Host camphor laurel
+          ControlPath ${socketDir}/%n
+          ControlMaster no
+          BatchMode yes
+          IdentityAgent none
+          ForwardAgent no
+          ProxyCommand ${pkgs.coreutils}/bin/false
+
         Host ${forgejo.sshHost}
           User git
           Port ${toString forgejo.sshPort}
@@ -106,6 +141,9 @@ in
         serviceConfig = {
           User = "t3";
           Group = "t3";
+          RuntimeDirectory = "t3-kudpc";
+          RuntimeDirectoryMode = "0700";
+          LoadCredential = [ "kudpc-key" ];
           StateDirectory = "t3";
           StateDirectoryMode = "0700";
           WorkingDirectory = home;
