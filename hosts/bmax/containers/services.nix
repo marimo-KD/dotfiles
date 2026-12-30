@@ -23,6 +23,7 @@ let
     t3 = {
       port = 3773;
       domain = "t3";
+      allowHttps = [ "silverbullet" ];
       internet = true;
       allow = [ { service = "forgejo"; port = forgejo.sshPort; } ];
     };
@@ -40,6 +41,7 @@ lib.mapAttrs (name: svc:
   in
   svc // {
     inherit id;
+    allowHttps = svc.allowHttps or [ ];
     interface = "ve-${name}";
     hostAddress = "10.100.${toString id}.1";
     localAddress = "10.100.${toString id}.2";

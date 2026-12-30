@@ -2,6 +2,9 @@
 let
   services = import ./containers/services.nix { inherit lib; };
   all = builtins.attrValues services;
+  web = lib.filterAttrs (_: s: s ? domain) services;
+  httpsClients = builtins.filter (s: s.allowHttps != [ ]) all;
+  gateway = builtins.head config.services.nginx.defaultListenAddresses;
   online = builtins.filter (s: s.internet) all;
   mirrors = builtins.filter (s: s.mirrorSSH or false) all;
   external = "enp2s0";
@@ -12,6 +15,16 @@ let
 in
 {
   assertions = [
+    {
+      assertion = lib.all (s: lib.all (name: builtins.hasAttr name web) s.allowHttps) all;
+      message = "allowHttps must reference a service with a domain.";
+    }
+    {
+      assertion = lib.allUnique (map (s: s.domain) (builtins.attrValues web))
+        && builtins.attrNames config.services.nginx.virtualHosts
+          == builtins.attrNames (lib.mapAttrs' (_: s: lib.nameValuePair "${s.domain}.${zone}" null) web);
+      message = "Every nginx virtual host must have a unique entry in containers/services.nix.";
+    }
     {
       assertion = lib.allUnique (map (s: s.id) all);
       message = "Duplicate container ID. Set id explicitly on the new service in containers/services.nix.";
@@ -41,8 +54,22 @@ in
     after = [ "nftables.service" ];
   }) services;
 
+  # Exact matches win over the subnet regex. Check the original TCP peer,
+  # the selected vhost and the request host, even on the default vhost.
+  services.nginx.commonHttpConfig = ''
+    map "$realip_remote_addr:$server_name:$host" $deny_container_https {
+      default 0;
+      ${rules httpsClients (src: rules src.allowHttps (name:
+        let host = "${web.${name}.domain}.${zone}"; in
+        "${src.localAddress}:${host}:${host} 0;"
+      ))}
+      ~^10[.]100[.] 1;
+    }
+  '';
+
   services.nginx.virtualHosts = lib.mapAttrs' (_: s:
     lib.nameValuePair "${s.domain}.${zone}" {
+      extraConfig = "if ($deny_container_https) { return 403; }";
       forceSSL = true;
       useACMEHost = zone;
       locations."/" = {
@@ -50,7 +77,12 @@ in
         proxyWebsockets = true;
       };
     }
-  ) (lib.filterAttrs (_: s: s ? domain) services);
+  ) web;
+
+  # The NixOS firewall also filters packets accepted by the earlier input chain.
+  networking.firewall.interfaces = lib.listToAttrs (map (s:
+    lib.nameValuePair s.interface { allowedTCPPorts = [ 443 ]; }
+  ) httpsClients);
 
   networking.nat = {
     enable = online ++ mirrors != [ ];
@@ -72,6 +104,9 @@ in
       chain input {
         type filter hook input priority -10;
         iifname { ${interfaces} } ct direction reply ct state established accept
+        ${rules httpsClients (s: ''
+          iifname "${s.interface}" ip daddr ${gateway} tcp dport 443 ct state { new, established } counter accept
+        '')}
         iifname { ${interfaces} } counter drop
       }
 
