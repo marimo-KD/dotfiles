@@ -57,6 +57,7 @@ in
   # Exact matches win over the subnet regex. Check the original TCP peer,
   # the selected vhost and the request host, even on the default vhost.
   services.nginx.commonHttpConfig = ''
+    map_hash_bucket_size 128;
     map "$realip_remote_addr:$server_name:$host" $deny_container_https {
       default 0;
       ${rules httpsClients (src: rules src.allowHttps (name:
